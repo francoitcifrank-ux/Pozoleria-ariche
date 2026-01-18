@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menú Pozole y Quesadillas</title>
+<style>
+  body { font-family: Arial, sans-serif; padding: 20px; }
+  h2 { margin-top: 24px; }
+  label { display:block; margin: 6px 0 3px; }
+  select, input { width: 100%; padding: 8px; margin-bottom: 10px; }
+  button { padding: 10px; width:100%; margin-top:10px; cursor:pointer; }
+  #resumen { white-space: pre-line; border:1px solid #ccc; padding:10px; margin-top:15px; }
+</style>
+</head>
+<body>
+
+<h1>Menú Interactivo</h1>
+
+<!-- Sección Quesadillas -->
+<h2>Quesadillas</h2>
+<label for="quesadillaTipo">Tipo (con precio):</label>
+<select id="quesadillaTipo">
+  <option value="" data-price="0">-- Selecciona --</option>
+  <option data-price="18">Pollo ($18)</option>
+  <option data-price="18">Tinga ($18)</option>
+  <option data-price="15">Queso ($15)</option>
+  <option data-price="18">Champiñón ($18)</option>
+  <option data-price="18">Longaniza ($18)</option>
+  <option data-price="15">Papa ($15)</option>
+  <option data-price="18">Requesón ($18)</option>
+  <option data-price="20">Picadillo de Res ($20)</option>
+  <option data-price="20">Setas ($20)</option>
+</select>
+
+<label for="quesadillaCant">Cantidad:</label>
+<input type="number" id="quesadillaCant" min="0" value="0">
+
+<!-- Sección Pozole -->
+<h2>Pozole</h2>
+<label for="pozoleTam">Tamaño (con precio):</label>
+<select id="pozoleTam">
+  <option value="" data-price="0">-- Selecciona --</option>
+  <option data-price="90">Grande ($90)</option>
+  <option data-price="70">Mediano ($70)</option>
+</select>
+
+<label for="pozoleCarne">Carne:</label>
+<select id="pozoleCarne">
+  <option value="">-- Selecciona --</option>
+  <option>Maciza</option>
+  <option>Cabeza</option>
+  <option>Surtida</option>
+</select>
+
+<label for="pozoleCant">Cantidad:</label>
+<input type="number" id="pozoleCant" min="0" value="0">
+
+<!-- Sección Tostadas -->
+<h2>Tostadas</h2>
+<label for="tostadaTipo">Tipo (con precio):</label>
+<select id="tostadaTipo">
+  <option value="" data-price="0">-- Selecciona --</option>
+  <option data-price="25">Tinga ($25)</option>
+  <option data-price="10">Sencilla ($10)</option>
+</select>
+
+<label for="tostadaCant">Cantidad:</label>
+<input type="number" id="tostadaCant" min="0" value="0">
+
+<!-- Número del cliente -->
+<h2>Enviar pedido por WhatsApp</h2>
+<label for="numCliente">Tu número (+52...):</label>
+<input type="text" id="numCliente" placeholder="+52XXXXXXXXXX">
+
+<button onclick="generarResumen()">Generar pedido</button>
+<button onclick="enviarWhatsApp()">Enviar por WhatsApp</button>
+
+<h2>Resumen del Pedido:</h2>
+<div id="resumen">—</div>
+
+<script>
+function generarResumen(){
+  let resumen = "Pedido:\n";
+  let total = 0;
+
+  // Quesadillas
+  const qSel = document.getElementById("quesadillaTipo");
+  const qt = qSel.options[qSel.selectedIndex].text;
+  const qp = Number(qSel.options[qSel.selectedIndex].dataset.price);
+  const qc = Number(document.getElementById("quesadillaCant").value);
+
+  if(qp > 0 && qc > 0){
+    resumen += `- ${qc} Quesadillas de ${qt} = $${qp * qc}\n`;
+    total += qp * qc;
+  }
+
+  // Pozole
+  const pSel = document.getElementById("pozoleTam");
+  const pt = pSel.options[pSel.selectedIndex].text;
+  const pp = Number(pSel.options[pSel.selectedIndex].dataset.price);
+  const pc = document.getElementById("pozoleCarne").value;
+  const pq = Number(document.getElementById("pozoleCant").value);
+
+  if(pp > 0 && pq > 0 && pc){
+    resumen += `- ${pq} Pozole(s) ${pt} de ${pc} = $${pp * pq}\n`;
+    total += pp * pq;
+  }
+
+  // Tostadas
+  const tSel = document.getElementById("tostadaTipo");
+  const tt = tSel.options[tSel.selectedIndex].text;
+  const tp = Number(tSel.options[tSel.selectedIndex].dataset.price);
+  const tc = Number(document.getElementById("tostadaCant").value);
+
+  if(tp > 0 && tc > 0){
+    resumen += `- ${tc} Tostada(s) ${tt} = $${tp * tc}\n`;
+    total += tp * tc;
+  }
+
+  if(total === 0) resumen = "No seleccionaste nada aún 🙂";
+  else resumen += `\nTotal: $${total}`;
+
+  document.getElementById("resumen").innerText = resumen;
+}
+
+function enviarWhatsApp(){
+  let resumen = document.getElementById("resumen").innerText;
+  let num = document.getElementById("numCliente").value;
+
+  if(!num){
+    alert("Ingresa un número para enviar por WhatsApp");
+    return;
+  }
+
+  let url = "https://wa.me/" + num.replace(/\D/g,'') + "?text=" + encodeURIComponent(resumen);
+  window.open(url, "_blank");
+}
+</script>
+
+</body>
+</html>
